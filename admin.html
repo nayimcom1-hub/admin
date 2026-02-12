@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Product Management | Swappa Admin</title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 40px; background: #f9f9f9; }
+        .admin-box { background: white; max-width: 700px; margin: auto; padding: 30px; border-radius: 8px; box-shadow: 0 2px 15px rgba(0,0,0,0.1); }
+        h2 { border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 25px; color: #333; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px; }
+        .full-width { grid-column: 1 / 3; }
+        .btn-add { background: #00a651; color: white; border: none; padding: 15px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 10px; width: 100%; }
+        
+        table { width: 100%; margin-top: 40px; border-collapse: collapse; }
+        th { text-align: left; background: #f4f4f4; padding: 12px; font-size: 14px; }
+        td { padding: 12px; border-bottom: 1px solid #eee; font-size: 14px; }
+        .del-btn { background: #d9534f; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="admin-box">
+    <h2>Product Management</h2>
+    <div class="form-grid">
+        <div>
+            <label>Product Name</label>
+            <input type="text" id="pName" placeholder="e.g. Latest iPhone">
+        </div>
+        <div>
+            <label>Product Price</label>
+            <input type="number" id="pPrice" placeholder="999">
+        </div>
+        <div class="full-width">
+            <label>Image URL</label>
+            <input type="text" id="pImg" placeholder="https://image-link.com/photo.jpg">
+        </div>
+        <button class="btn-add full-width" onclick="upload()">Add Product</button>
+    </div>
+
+    <h3>Current Products</h3>
+    <table>
+        <thead>
+            <tr><th>Product Name</th> <th>Price</th> <th>Delete</th></tr>
+        </thead>
+        <tbody id="adminTable"></tbody>
+    </table>
+</div>
+
+<script>
+    // একই Firebase Config এখানেও বসান
+    const firebaseConfig = {
+  apiKey: "AIzaSyCkYMVn0Jh4Oo8Mgm8WyVAOVe65lSLGeks",
+  authDomain: "barrahms-app.firebaseapp.com",
+  projectId: "barrahms-app",
+  storageBucket: "barrahms-app.firebasestorage.app",
+  messagingSenderId: "886499355529",
+  appId: "1:886499355529:web:051977ab95fdc3d9b5cf58",
+  measurementId: "G-34HG0VVZFY"
+};
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    function upload() {
+        const name = document.getElementById('pName').value;
+        const price = document.getElementById('pPrice').value;
+        const img = document.getElementById('pImg').value;
+
+        if(name && price && img) {
+            db.ref('products').push({ name, price, img });
+            alert("Success! Product is Live.");
+            document.querySelectorAll('input').forEach(i => i.value = "");
+        } else { alert("Please fill all fields!"); }
+    }
+
+    db.ref('products').on('value', (snap) => {
+        const list = snap.val();
+        const table = document.getElementById('adminTable');
+        table.innerHTML = "";
+        for (let id in list) {
+            table.innerHTML += `
+                <tr>
+                    <td>${list[id].name}</td>
+                    <td>$${list[id].price}</td>
+                    <td><button class="del-btn" onclick="remove('${id}')">Delete</button></td>
+                </tr>`;
+        }
+    });
+
+    function remove(id) {
+        if(confirm("Confirm Delete?")) db.ref('products/' + id).remove();
+    }
+</script>
+</body>
+</html>
